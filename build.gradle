@@ -7,10 +7,22 @@ version = mod_version
 base.archivesName = 'mostructures-neoforge'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+sourceSets {
+    gametest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += output + compileClasspath + main.runtimeClasspath
+    }
+}
+
 neoForge {
     version = neoforge_version
     runs {
         client { client() }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('build/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'mostructures'
+        }
         server {
             server()
             programArgument '--nogui'
@@ -20,7 +32,10 @@ neoForge {
         }
     }
     mods {
-        mostructures { sourceSet sourceSets.main }
+        mostructures {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
     }
 }
 

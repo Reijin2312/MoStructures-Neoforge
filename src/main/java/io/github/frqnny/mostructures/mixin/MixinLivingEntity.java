@@ -33,7 +33,7 @@ public class MixinLivingEntity {
                 ironIngots.setCount(Math.max(18, rabbit.getRandom().nextInt(20)));
                 ItemUtils.spawnStack(rabbit.level(), rabbit.getX(), rabbit.getY() + 0.5, rabbit.getZ(), ironIngots);
 
-                ItemStack goldIngots = new ItemStack(Items.IRON_INGOT);
+                ItemStack goldIngots = new ItemStack(Items.GOLD_INGOT);
                 goldIngots.setCount(Math.max(16, rabbit.getRandom().nextInt(18)));
                 ItemUtils.spawnStack(rabbit.level(), rabbit.getX(), rabbit.getY() + 0.5, rabbit.getZ(), goldIngots);
             }

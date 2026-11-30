@@ -14,9 +14,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Rabbit.class)
 public class MixinRabbitEntity {
 
-    @Inject(at = @At("HEAD"), method = "finalizeSpawn", cancellable = true)
+    @Inject(at = @At("RETURN"), method = "finalizeSpawn", cancellable = true)
     public void rabbitPlsWork(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType spawnReason, @Nullable SpawnGroupData entityData, CallbackInfoReturnable<SpawnGroupData> info) {
         if (spawnReason == MobSpawnType.STRUCTURE) {
+            ((Rabbit) (Object) this).setVariant(Rabbit.Variant.EVIL);
             info.setReturnValue(new Rabbit.RabbitGroupData(Rabbit.Variant.EVIL));
         }
     }
