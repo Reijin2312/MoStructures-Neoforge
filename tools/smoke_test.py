@@ -175,6 +175,8 @@ def assert_moai_start(connection, directory, x, z, expected):
 
 def positive(connection, log, directory):
     assert "Failed to load datapacks" not in log
+    parse_errors = re.findall(r"(?m)^.*(?:Parsing error|Failed to parse).*mostructures:.*$", log)
+    assert not parse_errors, parse_errors
     result = command(connection, "execute in minecraft:overworld positioned 0 100 0 run locate structure mostructures:moai")
     assert "nearest" in result.lower() and "mostructures:moai" in result, result
     position = re.search(r"\[(-?\d+),\s*[^,]+,\s*(-?\d+)\]", result)
