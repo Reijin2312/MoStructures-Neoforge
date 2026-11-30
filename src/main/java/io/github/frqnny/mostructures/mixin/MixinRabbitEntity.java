@@ -1,5 +1,6 @@
 package io.github.frqnny.mostructures.mixin;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -14,9 +15,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Rabbit.class)
 public class MixinRabbitEntity {
 
-    @Inject(at = @At("HEAD"), method = "finalizeSpawn", cancellable = true)
+    @Inject(at = @At("RETURN"), method = "finalizeSpawn", cancellable = true)
     public void rabbitPlsWork(ServerLevelAccessor world, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData entityData, CallbackInfoReturnable<SpawnGroupData> info) {
         if (spawnReason == EntitySpawnReason.STRUCTURE) {
+            ((Rabbit) (Object) this).setComponent(DataComponents.RABBIT_VARIANT, Rabbit.Variant.EVIL);
             info.setReturnValue(new Rabbit.RabbitGroupData(Rabbit.Variant.EVIL));
         }
     }
