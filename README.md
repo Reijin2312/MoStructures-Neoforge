@@ -16,7 +16,9 @@ Run `./gradlew build` with Java 21. The jar is written to `build/libs`.
 
 ## Automated server checks
 
-After building, run `python tools/smoke_test.py` with the same Java version. It checks the packaged structure resources and starts two isolated dedicated worlds to check template placement, locating structures and legacy configuration.
+Run `./gradlew build runGameTestServer` for the native tests of placement rules, structure processors, lake protection and killer rabbits.
+
+Then run `python tools/smoke_test.py` with the same Java version. It verifies the release JAR, checks all structure starts in a fresh seeded world, places every template, rolls every loot table and exercises legacy and malformed configuration in isolated dedicated worlds.
 
 ## Authors
 
