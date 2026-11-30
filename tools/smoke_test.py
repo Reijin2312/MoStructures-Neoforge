@@ -427,10 +427,14 @@ def verify_legacy_config(edited, entries, locations):
 
         revised = locate_structure(connection, "air_balloon")
         assert revised != locations["air_balloon"], "Valid spacing overrides must change the fixed-seed location"
-        requested = {name: pos for name, pos in locations.items() if name != "air_balloon"}
+        requested = {name: pos for name, pos in locations.items() if name not in {"air_balloon", "ice_tower", "tavern"}}
         requested["air_balloon"] = revised
+        # The enabled structures can move when their neighboring sets are disabled.
+        for name in ("ice_tower", "tavern"):
+            requested[name] = locate_structure(connection, name)
         starts = read_structure_starts(connection, edited, requested)
-        assert {name for name, pieces in starts.items() if pieces} == {"tavern", "air_balloon", "ice_tower"}, starts
+        actual = {name for name, pieces in starts.items() if pieces}
+        assert actual == {"tavern", "air_balloon", "ice_tower"}, actual
 
     run_server(edited, verify_config)
 
