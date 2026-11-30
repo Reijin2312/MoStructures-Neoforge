@@ -1,39 +1,27 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'java'
+    id 'net.neoforged.moddev' version "${moddev_version}"
 }
+group = 'io.github.frqnny'
+version = mod_version
+base.archivesName = 'mostructures-neoforge'
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
-base {
-    archivesName = 'mostructures-fabric'
-}
-
-dependencies {
-    // Minecraft 26.x is no longer obfuscated: no mappings line, the game already uses Mojang's names
-    minecraft "com.mojang:minecraft:${minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${loader_version}"
-    // Fabric API loads the mod's data/ folder (structures, loot tables, worldgen) like a data pack
-    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
-}
-
-processResources {
-    def props = [version: project.version, minecraft_version: minecraft_version, loader_version: loader_version]
-    inputs.properties props
-
-    filesMatching("fabric.mod.json") {
-        expand props
+neoForge {
+    version = neoforge_version
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+            if (providers.gradleProperty('smokeRunDir').isPresent()) {
+                gameDirectory = file(providers.gradleProperty('smokeRunDir').get())
+            }
+        }
+    }
+    mods {
+        mostructures { sourceSet sourceSets.main }
     }
 }
 
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = "UTF-8"
-    options.release = 25
-}
-
-java {
-    withSourcesJar()
-}
-
-jar {
-    from("LICENSE") {
-        rename { "${it}_mostructures" }
-    }
-}
+tasks.named('jar') { from('LICENSE') }
