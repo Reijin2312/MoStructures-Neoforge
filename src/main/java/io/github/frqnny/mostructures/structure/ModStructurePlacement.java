@@ -55,8 +55,18 @@ public class ModStructurePlacement extends RandomSpreadStructurePlacement {
             MoStructures.LOGGER.info("Disabled {} structure as requested by config!", configKey);
         }
 
-        p.activated = entry.activated;
+        int spacing = entry.spacing == null ? p.spacing() : entry.spacing;
+        int separation = entry.separation == null ? p.separation() : entry.separation;
+        if (spacing < 1 || spacing > 4096 || separation < 0 || separation >= spacing) {
+            MoStructures.LOGGER.warn("Ignoring invalid spacing and separation overrides for {}", configKey);
+        } else if (spacing != p.spacing() || separation != p.separation()) {
+            MoStructures.LOGGER.info("Applying structure placement overrides for {} (spacing {}, separation {})",
+                    configKey, spacing, separation);
+            p = new ModStructurePlacement(configKey, p.locateOffset(), p.frequencyReductionMethod(),
+                    p.frequency(), p.salt(), p.structureSetToAvoid, spacing, separation, p.spreadType());
+        }
 
+        p.activated = entry.activated;
         return DataResult.success(p);
     }
 

@@ -1,35 +1,27 @@
-# Mo' Structures (26.x port)
+# Mo’ Structures
 
-> **Unofficial port to Minecraft 26.2 (Fabric).**
-> This is a modified version of [Mo' Structures](https://github.com/frqnny/mostructures) by **Frqnny**,
-> ported by **Samouxx** in October 2026. The original mod stopped at Minecraft 1.21.8.
-> Please report problems with this port [here](https://github.com/Samouxx/mostructures/issues), not to the original author.
->
-> Changes from the original 1.6.0:
-> - ported to Minecraft 26.2, Fabric only (the NeoForge build was dropped), single Gradle module;
-> - no longer requires Architectury API or Omega Config (Fabric API is still required);
-> - config: same file (`config/mostructures-config-v5.json5`), but only `activated` is used. The `spacing` and `separation`
->   values never changed where structures generate (the game reads the `worldgen/structure_set` files), and they made
->   `/locate` search with the wrong grid. Change them with a data pack instead.
->
-> The commit history of the `port-26.x` branch explains each change.
->
-> License: LGPL-3.0, like the original ([LICENSE](LICENSE), which builds on the GPL-3.0 in [COPYING](COPYING)).
+Mo’ Structures adds towers, ruins, mini-dungeons and other places to explore in the Overworld. The structures use vanilla blocks and contain their original loot and encounters.
 
-The original README follows.
+This branch targets Minecraft **26.2** on **NeoForge**.
 
-![GitHub issues](https://img.shields.io/github/issues/frqnny/mostructures.svg)
-![GitHub license](https://img.shields.io/github/license/frqnny/mostructures.svg)
-[![](http://cf.way2muchnoise.eu/378266.svg)](https://www.curseforge.com/minecraft/mc-mods/mo-structures)
-[![](http://cf.way2muchnoise.eu/versions/378266.svg)](https://www.curseforge.com/minecraft/mc-mods/mo-structures)
+## Configuration
 
-Discover exciting structures with fun mini-dungeons and integrated lore!
+Start the game or dedicated server once to create `config/mostructures-config-v5.json5`. Set a structure's `activated` field to `false` to disable future generation. Existing chunks keep their structures. Use a datapack to customise the biome tags for individual structures.
 
-## Contributing
+The optional `spacing` and `separation` fields override the structure set values from the datapack. Both values are measured in chunks and spacing must be greater than separation.
 
-Just contact me beforehand and then make a pr!
+## Build
 
-## Setup
+Run `./gradlew build` with Java 25. The jar is written to `build/libs`.
 
-For setup instructions please see the [fabric wiki page](https://fabricmc.net/wiki/tutorial:setup) that relates to the
-IDE that you are using.
+## Automated server checks
+
+After building, run `python tools/smoke_test.py` with the same Java version. It checks the packaged structure resources and starts two isolated dedicated worlds to check template placement, locating structures and legacy configuration.
+
+## Authors
+
+- [Frqnny](https://github.com/frqnny), original author
+- [Raijin](https://github.com/Reijin2312), Forge and NeoForge continuation
+- [Samouxx](https://github.com/Samouxx), Minecraft version updates used by this branch
+
+Original project licensed under the [GNU LGPL 3.0](LICENSE).
