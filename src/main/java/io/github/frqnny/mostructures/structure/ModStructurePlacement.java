@@ -50,15 +50,15 @@ public class ModStructurePlacement extends RandomSpreadStructurePlacement {
     }
 
     public static boolean shouldExclude(ChunkGeneratorStructureState calculator, Holder<StructureSet> structureSetEntry, int centerChunkX, int centerChunkZ, int chunkCount) {
-        if (structureSetEntry.value().placement() instanceof ModStructurePlacement structurePlacement) {
-            for (int i = centerChunkX - chunkCount; i <= centerChunkX + chunkCount; ++i) {
-                for (int j = centerChunkZ - chunkCount; j <= centerChunkZ + chunkCount; ++j) {
-                    if (!structurePlacement.shouldGenerateNoExclusionCheck(calculator, i, j)) continue;
-                    return true;
-                }
+        var placement = structureSetEntry.value().placement();
+        for (int i = centerChunkX - chunkCount; i <= centerChunkX + chunkCount; ++i) {
+            for (int j = centerChunkZ - chunkCount; j <= centerChunkZ + chunkCount; ++j) {
+                boolean overlaps = placement instanceof ModStructurePlacement modPlacement
+                        ? modPlacement.shouldGenerateNoExclusionCheck(calculator, i, j)
+                        : placement.isStructureChunk(calculator, i, j);
+                if (overlaps) return true;
             }
         }
-
         return false;
     }
 

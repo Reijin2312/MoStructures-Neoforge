@@ -27,7 +27,9 @@ public class LakeFeatureMixin {
         ChunkAccess chunk = context.level().getChunk(context.origin());
 
         Registry<Structure> registry = context.level().registryAccess().registryOrThrow(Registries.STRUCTURE);
-        StructureManager structureAccessor = ((ChunkRegionAccessor) context.level()).getStructureAccessor();
+        StructureManager structureAccessor = context.level() instanceof ChunkRegionAccessor region
+                ? region.getStructureAccessor()
+                : context.level().getLevel().structureManager();
 
         for (Holder<Structure> entry : registry.getOrCreateTag(Structures.NO_LAKES)) {
             StructureStart startForFeature = structureAccessor.getStartForStructure(chunkSectionPos, entry.value(), chunk);

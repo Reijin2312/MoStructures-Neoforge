@@ -14,6 +14,13 @@ repositories {
     maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
 }
 
+sourceSets {
+    gametest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += output + main.runtimeClasspath
+    }
+}
+
 minecraft {
     mappings channel: 'official', version: minecraft_version
     runs {
@@ -25,6 +32,16 @@ minecraft {
         }
         client {}
         server { args '--nogui' }
+        gameTestServer {
+            workingDirectory project.file('build/gametest')
+            property 'forge.enabledGameTestNamespaces', 'mostructures'
+            mods {
+                mostructures {
+                    source sourceSets.main
+                    source sourceSets.gametest
+                }
+            }
+        }
     }
 }
 
