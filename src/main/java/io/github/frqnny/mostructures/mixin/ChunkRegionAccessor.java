@@ -1,12 +1,12 @@
 package io.github.frqnny.mostructures.mixin;
 
-import net.minecraft.world.ChunkRegion;
-import net.minecraft.world.gen.StructureAccessor;
+import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.StructureManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(ChunkRegion.class)
+@Mixin(WorldGenRegion.class)
 public interface ChunkRegionAccessor {
-    @Accessor(value = "structureAccessor")
-    StructureAccessor getStructureAccessor();
+    @Accessor(value = "structureManager")
+    StructureManager getStructureAccessor();
 }

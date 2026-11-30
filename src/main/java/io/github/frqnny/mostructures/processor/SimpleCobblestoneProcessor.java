@@ -3,15 +3,15 @@ package io.github.frqnny.mostructures.processor;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.frqnny.mostructures.init.ProcessorTypes;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.structure.StructurePlacementData;
-import net.minecraft.structure.StructureTemplate;
-import net.minecraft.structure.processor.StructureProcessor;
-import net.minecraft.structure.processor.StructureProcessorType;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.WorldView;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jetbrains.annotations.Nullable;
 
 public class SimpleCobblestoneProcessor extends StructureProcessor {
@@ -26,13 +26,13 @@ public class SimpleCobblestoneProcessor extends StructureProcessor {
 
     @Nullable
     @Override
-    public StructureTemplate.StructureBlockInfo process(WorldView worldView, BlockPos pos, BlockPos blockPos, StructureTemplate.StructureBlockInfo structureBlockInfo, StructureTemplate.StructureBlockInfo structureBlockInfo2, StructurePlacementData structurePlacementData) {
-        Random random = structurePlacementData.getRandom(structureBlockInfo2.pos());
+    public StructureTemplate.StructureBlockInfo processBlock(LevelReader worldView, BlockPos pos, BlockPos blockPos, StructureTemplate.StructureBlockInfo structureBlockInfo, StructureTemplate.StructureBlockInfo structureBlockInfo2, StructurePlaceSettings structurePlacementData) {
+        RandomSource random = structurePlacementData.getRandom(structureBlockInfo2.pos());
         BlockState blockState = structureBlockInfo2.state();
         BlockPos blockPos2 = structureBlockInfo2.pos();
         BlockState blockState2 = null;
 
-        if (blockState.isOf(Blocks.COBBLESTONE)) {
+        if (blockState.is(Blocks.COBBLESTONE)) {
             blockState2 = this.processBlocks(random);
         }
 
@@ -45,11 +45,11 @@ public class SimpleCobblestoneProcessor extends StructureProcessor {
     }
 
     @Nullable
-    private BlockState processBlocks(Random random) {
+    private BlockState processBlocks(RandomSource random) {
         if (random.nextFloat() >= 0.5F) {
             return null;
         } else {
-            return random.nextFloat() < this.mossiness ? Blocks.COBBLESTONE.getDefaultState() : Blocks.MOSSY_COBBLESTONE.getDefaultState();
+            return random.nextFloat() < this.mossiness ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.MOSSY_COBBLESTONE.defaultBlockState();
 
         }
     }

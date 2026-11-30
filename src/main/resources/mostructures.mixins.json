@@ -1,7 +1,9 @@
 {
   "required": true,
+  "minVersion": "0.8.5",
   "package": "io.github.frqnny.mostructures.mixin",
   "compatibilityLevel": "JAVA_17",
+  "refmap": "mostructures.refmap.json",
   "mixins": [
     "LakeFeatureMixin",
     "MixinMobEntity",

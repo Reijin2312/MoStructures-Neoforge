@@ -2,16 +2,16 @@ package io.github.frqnny.mostructures.processor;
 
 import com.mojang.serialization.Codec;
 import io.github.frqnny.mostructures.init.ProcessorTypes;
-import net.minecraft.block.Waterloggable;
-import net.minecraft.registry.tag.FluidTags;
-import net.minecraft.structure.StructurePlacementData;
-import net.minecraft.structure.StructureTemplate;
-import net.minecraft.structure.processor.StructureProcessor;
-import net.minecraft.structure.processor.StructureProcessorType;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.WorldView;
-import net.minecraft.world.chunk.Chunk;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jetbrains.annotations.Nullable;
 
 
@@ -22,12 +22,12 @@ public class RemoveWaterloggedProcessor extends StructureProcessor {
 
     @Nullable
     @Override
-    public StructureTemplate.StructureBlockInfo process(WorldView worldView, BlockPos pos, BlockPos blockPos, StructureTemplate.StructureBlockInfo structureBlockInfo, StructureTemplate.StructureBlockInfo structureBlockInfo2, StructurePlacementData structurePlacementData) {
+    public StructureTemplate.StructureBlockInfo processBlock(LevelReader worldView, BlockPos pos, BlockPos blockPos, StructureTemplate.StructureBlockInfo structureBlockInfo, StructureTemplate.StructureBlockInfo structureBlockInfo2, StructurePlaceSettings structurePlacementData) {
 
         ChunkPos currentChunkPos = new ChunkPos(structureBlockInfo2.pos());
-        if (structureBlockInfo2.state().getBlock() instanceof Waterloggable) {
-            Chunk currentChunk = worldView.getChunk(currentChunkPos.x, currentChunkPos.z);
-            if (worldView.getFluidState(structureBlockInfo2.pos()).isIn(FluidTags.WATER)) {
+        if (structureBlockInfo2.state().getBlock() instanceof SimpleWaterloggedBlock) {
+            ChunkAccess currentChunk = worldView.getChunk(currentChunkPos.x, currentChunkPos.z);
+            if (worldView.getFluidState(structureBlockInfo2.pos()).is(FluidTags.WATER)) {
                 currentChunk.setBlockState(structureBlockInfo2.pos(), structureBlockInfo2.state(), false);
             }
 

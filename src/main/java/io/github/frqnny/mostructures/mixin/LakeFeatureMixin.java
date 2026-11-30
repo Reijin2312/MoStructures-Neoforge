@@ -1,17 +1,17 @@
 package io.github.frqnny.mostructures.mixin;
 
 import io.github.frqnny.mostructures.init.Structures;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.structure.StructureStart;
-import net.minecraft.util.math.ChunkSectionPos;
-import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.gen.StructureAccessor;
-import net.minecraft.world.gen.feature.DefaultFeatureConfig;
-import net.minecraft.world.gen.feature.LakeFeature;
-import net.minecraft.world.gen.feature.util.FeatureContext;
-import net.minecraft.world.gen.structure.Structure;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.LakeFeature;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,17 +21,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LakeFeature.class)
 public class LakeFeatureMixin {
 
-    @Inject(at = @At("HEAD"), method = "generate", cancellable = true)
-    private void mostructures_lakeFix(FeatureContext<DefaultFeatureConfig> context, CallbackInfoReturnable<Boolean> info) {
-        ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(context.getOrigin());
-        Chunk chunk = context.getWorld().getChunk(context.getOrigin());
+    @Inject(at = @At("HEAD"), method = "place(Lnet/minecraft/world/level/levelgen/feature/FeaturePlaceContext;)Z", cancellable = true)
+    private void mostructures_lakeFix(FeaturePlaceContext<NoneFeatureConfiguration> context, CallbackInfoReturnable<Boolean> info) {
+        SectionPos chunkSectionPos = SectionPos.of(context.origin());
+        ChunkAccess chunk = context.level().getChunk(context.origin());
 
-        Registry<Structure> registry = context.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE);
-        StructureAccessor structureAccessor = ((ChunkRegionAccessor) context.getWorld()).getStructureAccessor();
+        Registry<Structure> registry = context.level().registryAccess().registryOrThrow(Registries.STRUCTURE);
+        StructureManager structureAccessor = ((ChunkRegionAccessor) context.level()).getStructureAccessor();
 
-        for (RegistryEntry<Structure> entry : registry.getOrCreateEntryList(Structures.NO_LAKES)) {
-            StructureStart startForFeature = structureAccessor.getStructureStart(chunkSectionPos, entry.value(), chunk);
-            if (startForFeature != null && startForFeature.hasChildren()) {
+        for (Holder<Structure> entry : registry.getOrCreateTag(Structures.NO_LAKES)) {
+            StructureStart startForFeature = structureAccessor.getStartForStructure(chunkSectionPos, entry.value(), chunk);
+            if (startForFeature != null && startForFeature.isValid()) {
                 info.setReturnValue(false);
                 return;
             }

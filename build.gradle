@@ -1,41 +1,45 @@
 plugins {
-	id 'fabric-loom' version '1.6-SNAPSHOT'
+    id 'java'
+    id 'net.minecraftforge.gradle' version '6.0.54'
+    id 'org.spongepowered.mixin' version '0.7.38'
 }
 
-sourceCompatibility = JavaVersion.VERSION_17
-targetCompatibility = JavaVersion.VERSION_17
+group = 'io.github.frqnny'
+version = mod_version
+base.archivesName = 'mostructures-forge'
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-archivesBaseName = project.archives_base_name
-version = project.mod_version
-group = project.maven_group
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    runs {
+        configureEach {
+            workingDirectory project.file(providers.gradleProperty('smokeRunDir').orElse('run').get())
+            mods {
+                mostructures { source sourceSets.main }
+            }
+        }
+        client {}
+        server { args '--nogui' }
+    }
+}
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-
-	modApi include("com.github.Draylar:omega-config:${project.config_version}") {
-		transitive = false
-	}
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 
-processResources {
-	inputs.property "version", project.version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": project.version
-	}
+mixin {
+    add sourceSets.main, 'mostructures.refmap.json'
+    config 'mostructures.mixins.json'
 }
 
-tasks.withType(JavaCompile) {
-	options.release = 17
-}
-
-jar {
-	from "LICENSE"
-}
-repositories {
-	maven { url 'https://jitpack.io' }
+tasks.named('jar') {
+    from('LICENSE')
+    manifest.attributes('MixinConfigs': 'mostructures.mixins.json')
+    finalizedBy 'reobfJar'
 }
