@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+license = "LGPL-3.0-only"
+
+[[mods]]
+modId = "mostructures"
+version = "1.6.0+1.21.1"
+displayName = "Mo' Structures"
+authors = "Frqnny, Raijin"
+description = "Discover exciting structures with fun mini-dungeons and integrated lore!"
+logoFile = "assets/mostructures/mostructures.png"
+
+[[dependencies.mostructures]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.176,21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.mostructures]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[mixins]]
+config = "mostructures.mixins.json"
