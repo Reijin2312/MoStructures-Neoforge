@@ -22,6 +22,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.decoration.painting.Painting;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -72,6 +73,7 @@ public final class MoStructuresGameTests {
         register(event, environment, "terrain_height_limits", MoStructuresGameTests::terrainHeightLimits);
         register(event, environment, "structure_rabbit_variant", MoStructuresGameTests::structureRabbitVariant);
         register(event, environment, "rotated_template_decorations", MoStructuresGameTests::rotatedTemplateDecorations);
+        register(event, environment, "lighthouse_paintings_stay_mounted", MoStructuresGameTests::lighthousePaintingsStayMounted);
         var templateData = new TestData<>(environment, MoStructures.id("empty"), 1200, 0, true);
         event.registerTest(MoStructures.id("every_template_places_all_blocks"),
                 new TestInstance(templateData, TemplatePlacementChecks::verify));
@@ -288,5 +290,29 @@ public final class MoStructuresGameTests {
                 "The item frame must attach to the rotated woodpile and retain its stone axe");
         frame.discard();
         helper.succeed();
+    }
+
+    public static void lighthousePaintingsStayMounted(GameTestHelper helper) {
+        var world = helper.getLevel();
+        var template = world.getStructureManager().get(MoStructures.id("lighthouse/lighthouse_1")).orElseThrow();
+        var origin = helper.absolutePos(BlockPos.ZERO).atY(116);
+        var placements = new java.util.EnumMap<Rotation, AABB>(Rotation.class);
+        for (var rotation : Rotation.values()) {
+            var settings = new StructurePlaceSettings().setRotation(rotation);
+            helper.assertTrue(template.placeInWorld(world, origin, origin, settings,
+                    RandomSource.create(572), Block.UPDATE_CLIENTS), "Lighthouse placement failed with rotation " + rotation);
+            placements.put(rotation, new AABB(origin.getX() - 18, origin.getY() - 1, origin.getZ() - 18,
+                    origin.getX() + 19, origin.getY() + 30, origin.getZ() + 19));
+            origin = origin.above(44);
+        }
+        helper.succeedWhen(() -> {
+            for (var placement : placements.entrySet()) {
+                var paintings = world.getEntitiesOfClass(Painting.class, placement.getValue());
+                long supported = paintings.stream().filter(Painting::survives).count();
+                helper.assertTrue(paintings.size() == 16 && supported == 16,
+                        "All sixteen lighthouse paintings must stay mounted with rotation " + placement.getKey()
+                                + ", found " + paintings.size() + " with " + supported + " valid supports");
+            }
+        });
     }
 }
