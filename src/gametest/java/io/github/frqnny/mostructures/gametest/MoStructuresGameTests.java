@@ -253,4 +253,9 @@ public final class MoStructuresGameTests {
         frame.discard();
         helper.succeed();
     }
+
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void everyTemplatePlacesAllBlocks(GameTestHelper helper) {
+        TemplatePlacementChecks.verify(helper);
+    }
 }
