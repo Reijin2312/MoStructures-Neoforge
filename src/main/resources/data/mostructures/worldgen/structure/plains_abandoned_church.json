@@ -8,6 +8,7 @@
     "mostructures:villager_market"
   ],
   "size": 7,
+  "min_pieces": 2,
   "heightRange": 40,
   "biomes": "#mostructures:has_structure/plains_abandoned_church",
   "use_expansion_hack": true,
