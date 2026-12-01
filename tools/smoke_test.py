@@ -341,7 +341,12 @@ def verify_templates_and_loot(connection):
         result = overworld(connection, f"run place template {MOD}:{name} 0 160 0")
         assert "loaded template" in result.lower() or "placed template" in result.lower(), (name, result)
     for name in loot_names:
-        result = overworld(connection, f"run loot spawn 0 240 0 loot {MOD}:{name}")
+        # The pirate ship dispenser can legitimately roll zero fire charges.
+        attempts = 16 if name == "pirate_ship_dispenser" else 1
+        for _ in range(attempts):
+            result = overworld(connection, f"run loot spawn 0 240 0 loot {MOD}:{name}")
+            if not re.search(r"\bDropped 0 items?\b", result, re.IGNORECASE):
+                break
         assert re.search(r"\bDropped [1-9]\d* (?:items?\b|\[)", result, re.IGNORECASE), (name, result)
     print(f"Placed all {len(names)} templates and rolled all {len(loot_names)} loot tables", flush=True)
 
