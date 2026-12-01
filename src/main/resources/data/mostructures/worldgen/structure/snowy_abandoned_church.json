@@ -7,6 +7,7 @@
     "mostructures:pillager_factory"
   ],
   "size": 7,
+  "min_pieces": 2,
   "heightRange": 40,
   "biomes": "#mostructures:has_structure/snowy_abandoned_church",
   "use_expansion_hack": true,

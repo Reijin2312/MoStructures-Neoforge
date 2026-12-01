@@ -7,6 +7,8 @@
     "mostructures:tavern"
   ],
   "size": 7,
+  "min_pieces": 2,
+  "require_dry_ground": true,
   "heightRange": 40,
   "biomes": "#mostructures:has_structure/savanna_abandoned_church",
   "use_expansion_hack": true,
