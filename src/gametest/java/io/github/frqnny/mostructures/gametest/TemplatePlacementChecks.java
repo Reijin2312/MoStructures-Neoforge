@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
@@ -60,11 +59,9 @@ final class TemplatePlacementChecks {
                     var position = arena.offset(StructureTemplate.calculateRelativePosition(settings, local));
                     var expected = states.get(entry.getInt("state"));
                     var actual = world.getBlockState(position);
-                    // Redstone strength is recomputed by the world as nearby blocks are placed.
-                    if (expected.is(Blocks.REDSTONE_WIRE) && actual.is(Blocks.REDSTONE_WIRE)) {
-                        expected = expected.setValue(BlockStateProperties.POWER, actual.getValue(BlockStateProperties.POWER));
-                    }
-                    if (!actual.equals(expected)) {
+                    // The world recalculates both redstone power and wire connections during placement.
+                    boolean isRecalculatedWire = expected.is(Blocks.REDSTONE_WIRE) && actual.is(Blocks.REDSTONE_WIRE);
+                    if (!actual.equals(expected) && !isRecalculatedWire) {
                         mismatches++;
                         if (examples.size() < 12) examples.add(id + " at " + local + " (" + rotation
                                 + "): expected " + expected + ", got " + actual);

@@ -333,13 +333,90 @@ def verify_templates_and_loot(connection):
     assert 160 + max_y < 320, "The highest template must fit inside the placement arena"
     overworld(connection, f"run forceload add 0 0 {max_x} {max_z}")
     wait_loaded(connection, ((x, z) for x in range(0, max_x + 1, 16) for z in range(0, max_z + 1, 16)))
-    for name in names:
+    for name, (width, height, depth) in zip(names, dimensions):
+        layers = max(1, 32768 // (width * depth))
+        for y in range(160, 160 + height, layers):
+            end_y = min(159 + height, y + layers - 1)
+            overworld(connection, f"run fill 0 {y} 0 {width - 1} {end_y} {depth - 1} minecraft:air")
         result = overworld(connection, f"run place template {MOD}:{name} 0 160 0")
         assert "loaded template" in result.lower() or "placed template" in result.lower(), (name, result)
     for name in loot_names:
         result = overworld(connection, f"run loot spawn 0 240 0 loot {MOD}:{name}")
         assert re.search(r"\bDropped [1-9]\d* (?:items?\b|\[)", result, re.IGNORECASE), (name, result)
     print(f"Placed all {len(names)} templates and rolled all {len(loot_names)} loot tables", flush=True)
+
+
+def rotated_coordinates(x, z, rotation):
+    return {
+        "NONE": (x, z),
+        "CLOCKWISE_90": (-z, x),
+        "CLOCKWISE_180": (-x, -z),
+        "COUNTERCLOCKWISE_90": (z, -x),
+    }[rotation]
+
+
+def loot_positions(pieces):
+    templates = versioned_directory("structure", "structures")
+    for piece in pieces:
+        element = piece.get("pool_element", {})
+        location = element.get("location", "")
+        if not location.startswith(f"{MOD}:"):
+            continue
+        path = templates / f"{location.split(':', 1)[1]}.nbt"
+        template = NbtReader(gzip.decompress(path.read_bytes())).root()
+        for block in template["blocks"]:
+            nbt = block.get("nbt", {})
+            table = nbt.get("LootTable")
+            if not table:
+                continue
+            x, y, z = block["pos"]
+            x, z = rotated_coordinates(x, z, piece["rotation"])
+            x += piece["PosX"]
+            z += piece["PosZ"]
+            y += piece["PosY"]
+            minimum_y, maximum_y = y, y
+            if element.get("projection") == "terrain_matching":
+                minimum_y, maximum_y = piece["BB"][1], piece["BB"][4]
+            yield (x, y, z), table, nbt["id"], (minimum_y, maximum_y)
+
+
+def verify_generated_loot(connection, directory, starts):
+    chunks = {}
+    total = 0
+
+    def missing_containers(planned):
+        for (x, y, z), table, container, (minimum_y, maximum_y) in planned:
+            key = x // 16, z // 16
+            if key not in chunks:
+                try:
+                    data = NbtReader(read_chunk(directory, x, z)).root()
+                    chunks[key] = data.get("block_entities", [])
+                except (FileNotFoundError, LookupError):
+                    chunks[key] = []
+            if not any(block.get("x") == x and block.get("z") == z
+                       and minimum_y <= block["y"] <= maximum_y and block.get("id") == container
+                       and block.get("LootTable") == table for block in chunks[key]):
+                yield (x, y, z), table
+
+    for name, pieces in starts.items():
+        planned = list(loot_positions(pieces))
+        missing = list(missing_containers(planned))
+        if missing:
+            positions = {(x // 16 * 16, z // 16 * 16) for (x, _, z), _ in missing}
+            for x, z in sorted(positions):
+                overworld(connection, f"run forceload add {x} {z}")
+                chunks.pop((x // 16, z // 16), None)
+            wait_loaded(connection, positions)
+            command(connection, "save-all flush")
+            missing = list(missing_containers(planned))
+            for x, z in sorted(positions):
+                overworld(connection, f"run forceload remove {x} {z}")
+        assert not missing, f"{name}: missing generated loot containers {missing}"
+        if planned:
+            print(f"{name}: verified {len(planned)} generated loot containers", flush=True)
+        total += len(planned)
+    assert total > 0, "No generated loot containers checked"
+    print(f"Verified the saved loot assignment of {total} generated containers", flush=True)
 
 
 def check_datapack(log):
@@ -358,6 +435,12 @@ def positive(connection, log, directory):
     starts = read_structure_starts(connection, directory, locations)
     missing = [name for name, pieces in starts.items() if not pieces]
     assert not missing, f"No generated pieces for {missing}"
+    for name, pieces in starts.items():
+        if name.endswith("_abandoned_church"):
+            assert any("/village/plate/" not in piece.get("pool_element", {}).get("location", "")
+                       and piece.get("pool_element", {}).get("location", "").startswith(f"{MOD}:abandoned/village/")
+                       for piece in pieces), f"{name} generated a foundation without the church"
+    verify_generated_loot(connection, directory, starts)
     verify_templates_and_loot(connection)
     print(f"Verified the saved starts and pieces of all {len(starts)} structures", flush=True)
     return locations

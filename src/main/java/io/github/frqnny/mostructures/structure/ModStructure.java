@@ -1,5 +1,6 @@
 package io.github.frqnny.mostructures.structure;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.frqnny.mostructures.init.Structures;
@@ -29,11 +30,15 @@ public class ModStructure extends Structure {
             Codec.BOOL.fieldOf("use_expansion_hack").forGetter((structure) -> structure.useExpansionHack),
             Heightmap.Types.CODEC.optionalFieldOf("project_start_to_heightmap").forGetter((structure) -> structure.projectStartToHeightmap),
             Codec.intRange(1, 128).fieldOf("max_distance_from_center").forGetter((structure) -> structure.maxDistanceFromCenter),
+            Codec.BOOL.optionalFieldOf("require_dry_ground", false).forGetter(structure -> structure.requireDryGround),
+            Codec.intRange(1, 1024).optionalFieldOf("min_pieces", 1).forGetter(structure -> structure.minPieces),
             Codec.intRange(-1, 100).fieldOf("heightRange").orElse(-1).forGetter(structure -> structure.heightRange)
     ).apply(instance, ModStructure::new));
 
 
     public final Holder<StructureTemplatePool> startPool;
+    private final int minPieces;
+    private final boolean requireDryGround;
     public final int heightRange;
     private final Optional<ResourceLocation> startJigsawName;
     private final int size;
@@ -43,9 +48,11 @@ public class ModStructure extends Structure {
     private final int maxDistanceFromCenter;
 
 
-    public ModStructure(Structure.StructureSettings config, Holder<StructureTemplatePool> startPool, Optional<ResourceLocation> startJigsawName, int size, HeightProvider startHeight, boolean useExpansionHack, Optional<Heightmap.Types> projectStartToHeightmap, int maxDistanceFromCenter, int heightRange) {
+    public ModStructure(Structure.StructureSettings config, Holder<StructureTemplatePool> startPool, Optional<ResourceLocation> startJigsawName, int size, HeightProvider startHeight, boolean useExpansionHack, Optional<Heightmap.Types> projectStartToHeightmap, int maxDistanceFromCenter, boolean requireDryGround, int minPieces, int heightRange) {
         super(config);
         this.startPool = startPool;
+        this.minPieces = minPieces;
+        this.requireDryGround = requireDryGround;
         this.startJigsawName = startJigsawName;
         this.size = size;
         this.startHeight = startHeight;
@@ -61,10 +68,29 @@ public class ModStructure extends Structure {
             ChunkPos chunkPos = context.chunkPos();
             int y = this.startHeight.sample(context.random(), new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor()));
             BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), y, chunkPos.getMinBlockZ());
-            return JigsawPlacement.addPieces(context, this.startPool, this.startJigsawName, this.size, blockPos, this.useExpansionHack, this.projectStartToHeightmap, this.maxDistanceFromCenter);
+            var candidate = JigsawPlacement.addPieces(context, this.startPool, this.startJigsawName, this.size, blockPos, this.useExpansionHack, this.projectStartToHeightmap, this.maxDistanceFromCenter);
+            if (minPieces == 1 && !requireDryGround) return candidate;
+            return candidate.flatMap(stub -> {
+                var builder = stub.getPiecesBuilder();
+                var pieces = builder.build().pieces();
+                if (pieces.size() < minPieces) return Optional.empty();
+                if (requireDryGround && !hasDryGround(context, pieces.get(0).getBoundingBox().getCenter())) {
+                    return Optional.empty();
+                }
+                return Optional.of(new Structure.GenerationStub(stub.position(), Either.right(builder)));
+            });
         } else {
             return Optional.empty();
         }
+    }
+
+    private static boolean hasDryGround(Structure.GenerationContext context, BlockPos center) {
+        var generator = context.chunkGenerator();
+        int x = center.getX();
+        int z = center.getZ();
+        int surface = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+        int ground = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+        return surface == ground;
     }
 
     public boolean canGenerate(ChunkGenerator chunkGenerator, ChunkPos pos, LevelHeightAccessor world, RandomState noiseConfig) {
