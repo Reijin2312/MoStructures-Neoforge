@@ -73,6 +73,9 @@ public final class MoStructuresGameTests {
         register(event, environment, "terrain_height_limits", MoStructuresGameTests::terrainHeightLimits);
         register(event, environment, "structure_rabbit_variant", MoStructuresGameTests::structureRabbitVariant);
         register(event, environment, "rotated_template_decorations", MoStructuresGameTests::rotatedTemplateDecorations);
+        var templateData = new TestData<>(environment, MoStructures.id("empty"), 1200, 0, true);
+        event.registerTest(MoStructures.id("every_template_places_all_blocks"),
+                new TestInstance(templateData, TemplatePlacementChecks::verify));
         register(event, environment, "killer_rabbit_rewards", MoStructuresGameTests::killerRabbitRewards);
         register(event, environment, "lake_protection", MoStructuresGameTests::lakeProtection);
     }
