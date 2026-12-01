@@ -1,0 +1,12 @@
+name: Suggest a Feature or Change
+description: Suggest an improvement to the Forge or NeoForge port
+title: "[Suggestion] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Explain the proposed change and how it would improve Mo' Structures.
+    validations:
+      required: true

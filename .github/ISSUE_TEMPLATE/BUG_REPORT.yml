@@ -1,0 +1,54 @@
+name: Report a Bug
+description: Report a problem with the Forge or NeoForge port of Mo' Structures
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting a bug in **Mo' Structures: NeoForge**. Please check that you have the latest build for your Minecraft version and loader."
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe what you expected and how to reproduce the problem.
+      placeholder: If the bug involves world generation, include the structure, dimension, seed, and coordinates where possible.
+    validations:
+      required: true
+  - type: dropdown
+    id: minecraft-version
+    attributes:
+      label: Minecraft
+      options: ["1.20.1", "1.21.1", "1.21.11", "26.1.1", "26.2", "26.3"]
+    validations:
+      required: true
+  - type: dropdown
+    id: mod-loader
+    attributes:
+      label: Mod loader
+      options: ["Forge (1.20.1)", "NeoForge"]
+    validations:
+      required: true
+  - type: input
+    id: loader-version
+    attributes:
+      label: Loader version
+      placeholder: "26.3.0.46-beta"
+    validations:
+      required: true
+  - type: input
+    id: mostructures-version
+    attributes:
+      label: Mo' Structures version
+      placeholder: "1.7.0+26.3"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Link to latest.log or a crash report via mclo.gs. For visual or generation issues, attach a screenshot if possible.
+  - type: textarea
+    id: other-mods
+    attributes:
+      label: Other mods and datapacks
+      description: Share a mod list or modpack link and note any datapacks that change world generation.
